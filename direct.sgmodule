@@ -31,4 +31,12 @@ DOMAIN-SUFFIX,ecombdapi.com,DIRECT
 DOMAIN-SUFFIX,dlied1.cdntips.net,DIRECT
 DOMAIN-SUFFIX,anticheatexpert.com,DIRECT
 
+# Tencent GCloud: game voice, SDK and service traffic observed in logs
+DOMAIN-SUFFIX,gcloudcs.com,DIRECT
+DOMAIN-SUFFIX,gcloudsdk.com,DIRECT
+DOMAIN-SUFFIX,gcloudsvcs.com,DIRECT
+
+# Qishui Music: CN service observed in logs
+DOMAIN-SUFFIX,qishui.com,DIRECT
+
 # No catch-all rules; all unlisted domains continue through the airport config.
