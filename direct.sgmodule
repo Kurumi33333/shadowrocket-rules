@@ -27,4 +27,8 @@ DOMAIN-SUFFIX,amemv.com,DIRECT
 DOMAIN-SUFFIX,bytegecko.com,DIRECT
 DOMAIN-SUFFIX,ecombdapi.com,DIRECT
 
+# Don't Starve Together CN (Tencent): game update CDN and ACE
+DOMAIN-SUFFIX,dlied1.cdntips.net,DIRECT
+DOMAIN-SUFFIX,anticheatexpert.com,DIRECT
+
 # No catch-all rules; all unlisted domains continue through the airport config.
