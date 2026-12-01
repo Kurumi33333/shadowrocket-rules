@@ -65,4 +65,20 @@ DOMAIN-SUFFIX,tingyun.com,DIRECT
 DOMAIN-SUFFIX,aliapp.org,DIRECT
 DOMAIN-SUFFIX,alibabachengdun.com,DIRECT
 
+# BEGIN MANAGED LOYALSOLDIER DIRECT
+# Source: https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/direct.txt
+DOMAIN-SUFFIX,163.com,DIRECT
+DOMAIN-SUFFIX,baidu.com,DIRECT
+DOMAIN-SUFFIX,biliapi.com,DIRECT
+DOMAIN-SUFFIX,biliapi.net,DIRECT
+DOMAIN-SUFFIX,bilibili.com,DIRECT
+DOMAIN-SUFFIX,biligame.com,DIRECT
+DOMAIN-SUFFIX,biligame.net,DIRECT
+DOMAIN-SUFFIX,jd.com,DIRECT
+DOMAIN-SUFFIX,jdcdn.com,DIRECT
+DOMAIN-SUFFIX,qq.com,DIRECT
+DOMAIN-SUFFIX,taobao.com,DIRECT
+DOMAIN-SUFFIX,taobaocdn.com,DIRECT
+# END MANAGED LOYALSOLDIER DIRECT
+
 # No catch-all rules; all unlisted domains continue through the airport config.
