@@ -45,4 +45,24 @@ DOMAIN-SUFFIX,aichaoxing.com,DIRECT
 DOMAIN-SUFFIX,xuexitong.com,DIRECT
 DOMAIN-SUFFIX,zztfly.com,DIRECT
 
+# Baidu, Cainiao and other CN services observed in logs
+DOMAIN-SUFFIX,bdurl.net,DIRECT
+DOMAIN-SUFFIX,cainiao.com,DIRECT
+DOMAIN-SUFFIX,baike.com,DIRECT
+DOMAIN-SUFFIX,10010.com,DIRECT
+DOMAIN-SUFFIX,shouqianba.com,DIRECT
+
+# Douyin / ByteDance: additional domestic resources
+DOMAIN-SUFFIX,bytemastatic.com,DIRECT
+DOMAIN-SUFFIX,bytemaimg.com,DIRECT
+DOMAIN-SUFFIX,ecombdimg.com,DIRECT
+DOMAIN-SUFFIX,bytehwm.com,DIRECT
+DOMAIN,vc-brain-lq.ndcpp.com,DIRECT
+
+# CN SDKs and Alibaba security services
+DOMAIN-SUFFIX,umeng.com,DIRECT
+DOMAIN-SUFFIX,tingyun.com,DIRECT
+DOMAIN-SUFFIX,aliapp.org,DIRECT
+DOMAIN-SUFFIX,alibabachengdun.com,DIRECT
+
 # No catch-all rules; all unlisted domains continue through the airport config.
