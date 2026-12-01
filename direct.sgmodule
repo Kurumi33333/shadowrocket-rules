@@ -39,4 +39,10 @@ DOMAIN-SUFFIX,gcloudsvcs.com,DIRECT
 # Qishui Music: CN service observed in logs
 DOMAIN-SUFFIX,qishui.com,DIRECT
 
+# Chaoxing / Xuexitong: learning services and SDK traffic observed in logs
+DOMAIN-SUFFIX,chaoxing.com,DIRECT
+DOMAIN-SUFFIX,aichaoxing.com,DIRECT
+DOMAIN-SUFFIX,xuexitong.com,DIRECT
+DOMAIN-SUFFIX,zztfly.com,DIRECT
+
 # No catch-all rules; all unlisted domains continue through the airport config.
