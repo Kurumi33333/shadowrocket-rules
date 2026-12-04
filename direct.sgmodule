@@ -27,6 +27,11 @@ DOMAIN-SUFFIX,amemv.com,DIRECT
 DOMAIN-SUFFIX,bytegecko.com,DIRECT
 DOMAIN-SUFFIX,ecombdapi.com,DIRECT
 
+# Doubao: domestic AI service and CDN
+DOMAIN-SUFFIX,doubao.com,DIRECT
+DOMAIN-SUFFIX,doubaocdn.com,DIRECT
+DOMAIN-SUFFIX,doubao-dev.com,DIRECT
+
 # Don't Starve Together CN (Tencent): game update CDN and ACE
 DOMAIN-SUFFIX,dlied1.cdntips.net,DIRECT
 DOMAIN-SUFFIX,anticheatexpert.com,DIRECT
