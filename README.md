@@ -38,7 +38,7 @@
 - ai-isp.sgmodule
 - ai-isp.LICENSE
 
-因此原来的 Raw URL 不需要更换。不要直接编辑根目录兼容副本，应修改 shadowrocket/ 内的正式源，再运行对应脚本同步。
+因此原来的 Raw URL 不需要更换。不要直接编辑根目录兼容副本，应修改 shadowrocket/ 内的正式源，再由脚本同步。
 
 ## 维护方式
 
@@ -65,16 +65,21 @@
 - Clash Profile 通过 isp-custom provider 下载该文件；全局扩展脚本负责将该规则集指向 YouProxy-US。
 - scripts/update_ai_isp.py 读取自定义域名，并合并 MetaCubeX 的 OpenAI、Google Gemini、Meta、Anthropic 规则，生成 shadowrocket/ai-isp.sgmodule，同时更新根目录旧订阅副本和旧许可文件副本。
 
-修改自定义域名后执行：
+**自动更新：** 修改 clash/isp-custom.list 并推送到 main 后，GitHub Actions 会自动运行 scripts/update_ai_isp.py，校验上游规则，生成 Shadowrocket 模块并同步根目录兼容副本。修改生成脚本或正式 LICENSE 文件也会触发更新。生成结果一致性检查失败时，工作流会报错，不会提交不一致的文件。
+
+手动执行：
 
     python3 scripts/update_ai_isp.py
 
-Clash 客户端还需要手动刷新 isp-custom 规则提供者。AI ISP 模块目前由该脚本手动生成，不会自动修改 Clash Profile 或全局扩展脚本。
+也可以在 GitHub 仓库的 Actions → Update Shadowrocket AI ISP module → Run workflow 手动触发。
+
+注意：该工作流负责生成 Shadowrocket AI ISP 模块和根目录兼容副本；不会修改 Clash Profile 或全局扩展脚本。Clash 的 isp-custom 规则提供者仍按自身更新间隔获取 clash/isp-custom.list。
 
 ## 自动化
 
 - .github/workflows/refresh-upstream.yml：每日刷新精简版国内 DIRECT 规则，并运行生成与一致性检查。
 - .github/workflows/sync-direct.yml：正式 DIRECT 源或生成脚本变化时，同步 Clash 列表及根目录旧订阅副本。
+- .github/workflows/update-ai-isp.yml：自定义 AI ISP 规则源、生成脚本或正式许可文件变化时，自动生成 Shadowrocket AI ISP 模块并同步旧订阅副本。
 - 工作流文件必须保留在 .github/workflows/，这是 GitHub Actions 的固定识别目录。
 
 ## 规则原则

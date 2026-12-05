@@ -1,0 +1,51 @@
+name: Update Shadowrocket AI ISP module
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - clash/isp-custom.list
+      - scripts/update_ai_isp.py
+      - shadowrocket/ai-isp.LICENSE
+      - .github/workflows/update-ai-isp.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-ai-isp-main
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate and validate AI ISP module
+        run: |
+          python3 scripts/update_ai_isp.py
+          cmp shadowrocket/ai-isp.sgmodule ai-isp.sgmodule
+          cmp shadowrocket/ai-isp.LICENSE ai-isp.LICENSE
+
+      - name: Commit generated files
+        run: |
+          git add shadowrocket/ai-isp.sgmodule ai-isp.sgmodule shadowrocket/ai-isp.LICENSE ai-isp.LICENSE
+          if git diff --cached --quiet; then
+            echo "AI ISP outputs are already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: regenerate Shadowrocket AI ISP module"
+          git push origin HEAD:main
