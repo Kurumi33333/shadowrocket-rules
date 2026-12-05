@@ -7,6 +7,7 @@
 
 # Custom ISP domains
 DOMAIN-SUFFIX,ippure.com,YouProxy-US
+DOMAIN,alkalimakersuiteapplets.pa.clients6.google.com,YouProxy-US
 
 # OpenAI / Codex
 DOMAIN,openaiapi-site.azureedge.net,YouProxy-US
