@@ -1,29 +1,85 @@
 # shadowrocket-rules
 
-## DIRECT rules / 直连规则
+个人 Shadowrocket 与 Clash / Mihomo 分流规则。规则源、生成文件和自动化脚本分开存放；旧订阅地址继续兼容。
 
-- 唯一规则源：[direct.sgmodule](direct.sgmodule)（Shadowrocket）。
-- 自动生成：[clash/direct.list](clash/direct.list)（Mihomo / Clash Verge，classical、text 格式）。
-- 个人规则仍只修改 `direct.sgmodule` 中的 `[Rule]` 段，避开 `BEGIN/END MANAGED LOYALSOLDIER DIRECT` 自动管理区。提交至 main 后 GitHub Actions 自动同步 Clash 文件。不要手动修改生成文件。
-- 本地生成：`python3 sync_direct.py`；检查：`python3 sync_direct.py --check`。
-- 当前转换支持 DOMAIN 和 DOMAIN-SUFFIX 的 DIRECT 规则；遇到不支持的语法会报错而不是静默丢弃。
-- Clash 的 rule-provider 应使用 `behavior: classical`、`format: text`，并通过 `RULE-SET,<provider>,DIRECT` 指定策略。
-- 原有订阅 URL 不变；客户端需刷新规则后生效。
+## 目录结构
 
-## AI ISP 分流（Clash 自定义规则源）
+- clash/
+  - direct.list：由 Shadowrocket DIRECT 源生成
+  - isp-custom.list：自定义 AI ISP 域名源
+- shadowrocket/
+  - direct.sgmodule：DIRECT 规则唯一源，手工维护
+  - ai-isp.sgmodule：AI ISP 模块，由脚本生成
+  - ai-isp.LICENSE：AI ISP 上游规则许可
+- scripts/
+  - refresh_upstream.py：更新精简版国内直连规则
+  - sync_direct.py：生成 Clash DIRECT 列表并同步旧链接
+  - update_ai_isp.py：生成 AI ISP 模块并同步旧链接
+- .github/workflows/：GitHub Actions 自动执行入口
+- 根目录兼容文件：direct.sgmodule、ai-isp.sgmodule、ai-isp.LICENSE
 
-- Clash / Mihomo 的自定义 AI ISP 域名源为 `clash/isp-custom.list`，由 Profile 中的 `isp-custom` rule-provider 读取（`behavior: domain`、`format: text`）。
-- 全局扩展脚本将 AI 规则集注入 Clash 规则列表，并将 `isp-custom` 指向 `YouProxy-US`。确保全局脚本已启用，且 AI 规则位于通用 Google 规则之前。
-- `clash/isp-custom.list` 支持两种写法：`example.com` 表示精确域名，`+.example.com` 表示域名及其子域。不要写 Clash 的完整 `DOMAIN,...` 规则；该文件是 `behavior: domain` 的纯域名列表。
-- Shadowrocket 的 `ai-isp.sgmodule` 是生成结果，不是手工维护的源文件。`update_ai_isp.py` 从 `clash/isp-custom.list` 读取自定义域名，并合并 MetaCubeX 的 OpenAI、Google Gemini、Meta、Anthropic 规则，生成 Shadowrocket 可用格式。
-- 修改自定义域名后：提交 `clash/isp-custom.list`；Clash 客户端刷新 `isp-custom` provider；运行 `python3 update_ai_isp.py` 重新生成 `ai-isp.sgmodule`。不要手动编辑生成后的模块。
+## 规则源与订阅地址
 
+### Clash / Mihomo
 
-## Loyalsoldier 国内直连（精简版）
+- DIRECT 规则订阅：clash/direct.list，由 shadowrocket/direct.sgmodule 生成。
+- 自定义 AI ISP 规则：clash/isp-custom.list，由 Clash Profile 的 isp-custom provider 读取。
+- 现有 Profile URL 保持不变：
 
-- 上游：[Loyalsoldier/surge-rules](https://github.com/Loyalsoldier/surge-rules) 的 [direct.txt](https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/direct.txt)，不全量导入。
-- `refresh_upstream.py` 只选取明确允许的国内服务域名及子域，按域名边界匹配、去重、消除已覆盖的子域；最多新增 512 条。新增国内服务范围需要显式维护脚本中的 ALLOW，不是完整国内域名库。
-- 不添加 Apple / Google / GitHub / AI 平台等域名，不改变 DNS、GEOIP、FINAL、代理组或独立 AI ISP 模块。已有个人规则优先且不被删除；腾讯等允许范围内的域名（含子域）将按上游直连。
-- 工作流每日自动拉取，验证后重新生成 Shadowrocket 和 Clash 文件；下载或校验失败不会发布新文件，保留上次结果。已有订阅 URL 保持不变。
-- 手动更新：`python3 refresh_upstream.py --self-test`、`python3 refresh_upstream.py`、`python3 sync_direct.py`、`python3 sync_direct.py --check`。
-- 规则生效前请核对客户端优先级；如果机场有更早的匹配规则，仍可能抢先命中。新增规则的命中率、实际网络表现需用客户端日志验证。
+  https://raw.githubusercontent.com/Kurumi33333/shadowrocket-rules/main/clash/direct.list
+
+  https://raw.githubusercontent.com/Kurumi33333/shadowrocket-rules/main/clash/isp-custom.list
+
+### Shadowrocket
+
+正式维护文件位于 shadowrocket/。为兼容已经添加到 Shadowrocket 的旧订阅，仓库根目录继续保留以下同内容副本：
+
+- direct.sgmodule
+- ai-isp.sgmodule
+- ai-isp.LICENSE
+
+因此原来的 Raw URL 不需要更换。不要直接编辑根目录兼容副本，应修改 shadowrocket/ 内的正式源，再运行对应脚本同步。
+
+## 维护方式
+
+### 1. DIRECT 规则
+
+- 手工规则只修改 shadowrocket/direct.sgmodule 的 [Rule] 段。
+- 不要手动修改 BEGIN/END MANAGED LOYALSOLDIER DIRECT 管理区。
+- scripts/refresh_upstream.py 从 Loyalsoldier 上游筛选明确允许的国内服务域名；不导入 Apple、Google、GitHub 或 AI 平台规则。
+- scripts/sync_direct.py 根据正式源生成 clash/direct.list，并同步根目录旧地址 direct.sgmodule。
+
+手动执行：
+
+    python3 scripts/refresh_upstream.py --self-test
+    python3 scripts/refresh_upstream.py
+    python3 scripts/sync_direct.py
+    python3 scripts/sync_direct.py --check
+
+提交 shadowrocket/direct.sgmodule 后，GitHub Actions 会自动生成并同步 Clash 文件及旧地址副本；上游精简规则每日自动刷新。
+
+### 2. AI ISP 规则
+
+- 自定义域名只维护在 clash/isp-custom.list。
+- example.com 表示精确域名；+.example.com 表示该域名及其子域。
+- Clash Profile 通过 isp-custom provider 下载该文件；全局扩展脚本负责将该规则集指向 YouProxy-US。
+- scripts/update_ai_isp.py 读取自定义域名，并合并 MetaCubeX 的 OpenAI、Google Gemini、Meta、Anthropic 规则，生成 shadowrocket/ai-isp.sgmodule，同时更新根目录旧订阅副本和旧许可文件副本。
+
+修改自定义域名后执行：
+
+    python3 scripts/update_ai_isp.py
+
+Clash 客户端还需要手动刷新 isp-custom 规则提供者。AI ISP 模块目前由该脚本手动生成，不会自动修改 Clash Profile 或全局扩展脚本。
+
+## 自动化
+
+- .github/workflows/refresh-upstream.yml：每日刷新精简版国内 DIRECT 规则，并运行生成与一致性检查。
+- .github/workflows/sync-direct.yml：正式 DIRECT 源或生成脚本变化时，同步 Clash 列表及根目录旧订阅副本。
+- 工作流文件必须保留在 .github/workflows/，这是 GitHub Actions 的固定识别目录。
+
+## 规则原则
+
+- 只维护明确需要的域名规则，不添加 catch-all。
+- 不改 DNS、GEOIP、FINAL、代理组或机场订阅。
+- 规则是否实际命中，以客户端连接日志为准。
+- 生成文件不要手动编辑；修改正式源后运行脚本生成。

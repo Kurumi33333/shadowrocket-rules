@@ -4,9 +4,10 @@ on:
   push:
     branches: [main]
     paths:
+      - shadowrocket/direct.sgmodule
       - direct.sgmodule
       - clash/direct.list
-      - sync_direct.py
+      - scripts/sync_direct.py
       - .github/workflows/sync-direct.yml
   workflow_dispatch:
 
@@ -27,16 +28,16 @@ jobs:
           ref: main
       - name: Generate and check Clash rules
         run: |
-          python3 sync_direct.py
-          python3 sync_direct.py --check
+          python3 scripts/sync_direct.py
+          python3 scripts/sync_direct.py --check
       - name: Commit generated changes
         run: |
-          git add clash/direct.list
+          git add clash/direct.list direct.sgmodule
           if git diff --cached --quiet; then
             echo "Already in sync"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: sync Clash DIRECT rules"
+          git commit -m "chore: sync Clash DIRECT rules and legacy URL"
           git push origin HEAD:main

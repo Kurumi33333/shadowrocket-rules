@@ -4,8 +4,8 @@ import re
 from pathlib import Path
 from urllib.request import urlopen
 
-ROOT = Path(__file__).resolve().parent
-SOURCE = ROOT / "direct.sgmodule"
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "shadowrocket" / "direct.sgmodule"
 URL = "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/direct.txt"
 BEGIN = "# BEGIN MANAGED LOYALSOLDIER DIRECT"
 END = "# END MANAGED LOYALSOLDIER DIRECT"
@@ -35,7 +35,6 @@ xiaoheihe.cn hypergryph.com brawlstars.cn qishui.com
 10010.com 189.cn 10086.cn
 umeng.com tingyun.com shouqianba.com
 """.split())
-# Keep the default module small; any unexpected expansion fails closed.
 MAX_RULES = 512
 MAX_BYTES = 8 * 1024 * 1024
 HOST = re.compile(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+")
@@ -130,9 +129,9 @@ def self_test():
 
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--self-test", action="store_true")
-    args = p.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
     if args.self_test:
         self_test()
         return
@@ -145,7 +144,7 @@ def main():
     result, count = render(current, upstream)
     if result != current:
         SOURCE.write_text(result, encoding="utf-8")
-    print(f"Selected {count} upstream rules")
+    print(f"Selected {count} upstream rules in {SOURCE.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

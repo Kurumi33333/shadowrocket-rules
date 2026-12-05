@@ -1,10 +1,16 @@
 """Generate the Shadowrocket ISP module using MetaCubeX domain lists."""
-
 import re
 from pathlib import Path
 from urllib.request import urlopen
 
+ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite"
+CUSTOM_SOURCE = ROOT / "clash" / "isp-custom.list"
+TARGET = ROOT / "shadowrocket" / "ai-isp.sgmodule"
+LEGACY_TARGET = ROOT / "ai-isp.sgmodule"
+LICENSE_SOURCE = ROOT / "shadowrocket" / "ai-isp.LICENSE"
+LEGACY_LICENSE = ROOT / "ai-isp.LICENSE"
+
 SERVICES = (
     ("openai", "OpenAI / Codex", "chatgpt.com"),
     ("google-gemini", "Google AI", "gemini.google.com"),
@@ -37,6 +43,13 @@ def load_rules(name, required_domain):
     return rules
 
 
+def write_if_changed(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists() or path.read_bytes() != content:
+        path.write_bytes(content)
+        print(f"Updated {path.relative_to(ROOT)}")
+
+
 def main():
     output = [
         "#!name=AI 走 ISP",
@@ -46,7 +59,8 @@ def main():
         "# Converted to Shadowrocket format. See ai-isp.LICENSE.",
         "[Rule]",
     ]
-    custom_domains = Path(__file__).with_name("clash").joinpath("isp-custom.list").read_text(encoding="utf-8").splitlines()
+
+    custom_domains = CUSTOM_SOURCE.read_text(encoding="utf-8-sig").splitlines()
     output.extend(("", "# Custom ISP domains"))
     for raw in custom_domains:
         domain = raw.strip()
@@ -61,16 +75,16 @@ def main():
             if not DOMAIN.fullmatch(domain):
                 raise ValueError(f"Unsupported custom domain rule: {domain!r}")
             output.append(f"DOMAIN,{domain},YouProxy-US")
+
     for name, title, domain in SERVICES:
         output.extend(("", f"# {title}"))
         output.extend(f"{kind},{host},YouProxy-US" for kind, host in load_rules(name, domain))
-    target = Path(__file__).with_name("ai-isp.sgmodule")
+
     generated = ("\n".join(output) + "\n").encode("utf-8")
-    if not target.exists() or target.read_bytes() != generated:
-        target.write_bytes(generated)
-        print(f"Updated {target.name}")
-    else:
-        print(f"{target.name} is up to date")
+    license_bytes = LICENSE_SOURCE.read_bytes()
+    write_if_changed(TARGET, generated)
+    write_if_changed(LEGACY_TARGET, generated)
+    write_if_changed(LEGACY_LICENSE, license_bytes)
 
 
 if __name__ == "__main__":
