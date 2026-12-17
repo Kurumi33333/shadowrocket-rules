@@ -10,6 +10,7 @@ DOMAIN-SUFFIX,ippure.com,YouProxy-US
 DOMAIN,alkalimakersuiteapplets.pa.clients6.google.com,YouProxy-US
 DOMAIN,alkalimakersuite-pa.clients6.google.com,YouProxy-US
 DOMAIN,api.deepai.org,YouProxy-US
+DOMAIN-SUFFIX,clients6.google.com,YouProxy-US
 
 # OpenAI / Codex
 DOMAIN,openaiapi-site.azureedge.net,YouProxy-US
