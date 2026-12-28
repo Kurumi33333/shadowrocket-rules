@@ -6,6 +6,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite"
 CUSTOM_SOURCE = ROOT / "clash" / "isp-custom.list"
+POLICY = "ISP"
 TARGET = ROOT / "shadowrocket" / "ai-isp.sgmodule"
 LEGACY_TARGET = ROOT / "ai-isp.sgmodule"
 LICENSE_SOURCE = ROOT / "shadowrocket" / "ai-isp.LICENSE"
@@ -53,7 +54,7 @@ def write_if_changed(path, content):
 def main():
     output = [
         "#!name=AI 走 ISP",
-        "#!desc=OpenAI、Google AI、Meta 和 Anthropic 走 YouProxy-US",
+        f"#!desc=OpenAI、Google AI、Meta 和 Anthropic 走 {POLICY}",
         "",
         "# Source: https://github.com/MetaCubeX/meta-rules-dat",
         "# Converted to Shadowrocket format. See ai-isp.LICENSE.",
@@ -70,15 +71,15 @@ def main():
             host = domain[2:]
             if not DOMAIN.fullmatch(host):
                 raise ValueError(f"Unsupported custom domain rule: {domain!r}")
-            output.append(f"DOMAIN-SUFFIX,{host},YouProxy-US")
+            output.append(f"DOMAIN-SUFFIX,{host},{POLICY}")
         else:
             if not DOMAIN.fullmatch(domain):
                 raise ValueError(f"Unsupported custom domain rule: {domain!r}")
-            output.append(f"DOMAIN,{domain},YouProxy-US")
+            output.append(f"DOMAIN,{domain},{POLICY}")
 
     for name, title, domain in SERVICES:
         output.extend(("", f"# {title}"))
-        output.extend(f"{kind},{host},YouProxy-US" for kind, host in load_rules(name, domain))
+        output.extend(f"{kind},{host},{POLICY}" for kind, host in load_rules(name, domain))
 
     generated = ("\n".join(output) + "\n").encode("utf-8")
     license_bytes = LICENSE_SOURCE.read_bytes()

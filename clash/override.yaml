@@ -1,0 +1,66 @@
+# Clash / mihomo 覆写：个人直连 + AI 走 ISP
+#
+# 用法：客户端「覆写」里新建远程 YAML，URL 填本文件的 raw 地址，打开「全局启用」。
+# 规则里引用的策略名固定为 ISP，节点本身（含 socks5 凭据）由本地覆写提供，不提交到本仓库。
+#
+# 合并后顺序：personal-direct → DIRECT，随后 6 个 AI 规则集 → ISP，最后是订阅自带规则。
+
+rule-providers:
+  personal-direct:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/Kurumi33333/shadowrocket-rules/main/clash/direct.list
+    interval: 86400
+    proxy: "Bitz Net"
+  isp-custom:
+    type: http
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/Kurumi33333/shadowrocket-rules/main/clash/isp-custom.list
+    interval: 86400
+    proxy: "Bitz Net"
+  isp-openai:
+    type: http
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list
+    interval: 86400
+    proxy: "Bitz Net"
+  isp-google-all:
+    type: http
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.list
+    interval: 86400
+    proxy: "Bitz Net"
+  isp-google-gemini:
+    type: http
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.list
+    interval: 86400
+    proxy: "Bitz Net"
+  isp-meta:
+    type: http
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/meta.list
+    interval: 86400
+    proxy: "Bitz Net"
+  isp-anthropic:
+    type: http
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.list
+    interval: 86400
+    proxy: "Bitz Net"
+
++rules:
+  - RULE-SET,personal-direct,DIRECT
+  - RULE-SET,isp-custom,ISP
+  - RULE-SET,isp-openai,ISP
+  - RULE-SET,isp-google-all,ISP
+  - RULE-SET,isp-google-gemini,ISP
+  - RULE-SET,isp-meta,ISP
+  - RULE-SET,isp-anthropic,ISP

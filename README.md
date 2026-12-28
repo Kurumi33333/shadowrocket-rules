@@ -2,6 +2,15 @@
 
 Shadowrocket 和 Clash / Mihomo 的个人分流规则。请只改规则源；脚本生成客户端规则及根目录兼容副本。现有订阅地址不用换。
 
+## 客户端怎么用
+
+规则只贴一次，之后改源文件由 Actions 自动更新。规则里的 AI 策略名固定为 `ISP`，节点本身（含凭据）各客户端本地配置。
+
+| 客户端 | 贴什么 | 说明 |
+| --- | --- | --- |
+| Clash Party / mihomo | 订阅链接 + 覆写 [clash/override.yaml](https://raw.githubusercontent.com/Kurumi33333/shadowrocket-rules/main/clash/override.yaml) | 覆写新建为「远程 YAML」后打开「全局启用」；内含 7 个 rule-provider 和 7 条前置规则（`personal-direct → DIRECT`，6 个 AI 规则集 → `ISP`）。本地再建一个 YAML 覆写提供名为 `ISP` 的 socks5 节点即可 |
+| Shadowrocket | 模块 `direct.sgmodule` + `ai-isp.sgmodule`（根目录兼容地址） | App 内自建节点/策略命名为 `ISP` |
+
 ## 源文件与生成产物
 
 | 规则 | 编辑此文件 | 脚本与产物 |
